@@ -38,6 +38,7 @@ last_updated: "2026-12-03"
 | [Atd <!-- omit in toc -->](cheatsheets/command/atd.md) |  | command |
 | [Azure CLI <!-- omit in toc -->](cheatsheets/command/az.md) | The [Azure CLI](https://github.com/Azure/azure-cli) is a CLI tool for interacting with Microsoft Azure. | command, azure, cloud |
 | [cURL <!-- omit in toc -->](cheatsheets/command/curl.md) | cURL is a tool for transferring data to or from a server using URLs. It is a terminal-based HTTP client with powerful capabilities. | command, command, curl, http |
+| [Find <!-- omit in toc -->](cheatsheets/command/find.md) | Find is used to search for files and directories in a directory hierarchy based on name, type, size, time, and other attributes. | command, cli |
 | [Flatpak <!-- omit in toc -->](cheatsheets/command/flatpak.md) | [Flatpak](https://flatpak.org) runs applications in sandboxed environments. | command, flatpak, linux |
 | [Git <!-- omit in toc -->](cheatsheets/command/git.md) | Version control system. | git, command, cli |
 | [Grep](cheatsheets/command/grep.md) | Grep is used to find text in a file or files within a directory path. | command, cli |
