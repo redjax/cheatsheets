@@ -1,8 +1,6 @@
 ---
-description: "Grep is used to find text in a file or files within a directory path."
-last_updated: "{{last_update}}"
-tags: ["command", "cli"]
-last_updated: "2026-07-15"
+{}
+last_updated: "2026-12-02"
 ---
 ## Table of Contents <!-- omit in toc -->
 
@@ -12,8 +10,6 @@ last_updated: "2026-07-15"
   - [Print filename matches](#print-filename-matches)
 - [Troubleshooting](#troubleshooting)
 - [Links](#links)
-
-# Grep <!-- omit in toc -->
 
 ## About
 
