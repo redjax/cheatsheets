@@ -40,7 +40,7 @@ last_updated: "2026-12-03"
 | [cURL <!-- omit in toc -->](cheatsheets/command/curl.md) | cURL is a tool for transferring data to or from a server using URLs. It is a terminal-based HTTP client with powerful capabilities. | command, command, curl, http |
 | [Flatpak <!-- omit in toc -->](cheatsheets/command/flatpak.md) | [Flatpak](https://flatpak.org) runs applications in sandboxed environments. | command, flatpak, linux |
 | [Git <!-- omit in toc -->](cheatsheets/command/git.md) | Version control system. | git, command, cli |
-| [Grep](cheatsheets/command/grep.md) |  |  |
+| [Grep](cheatsheets/command/grep.md) | Grep is used to find text in a file or files within a directory path. | command, cli |
 | [Journalctl <!-- omit in toc -->](cheatsheets/command/journalctl.md) | CLI controller for systemd-journal. | command, linux, systemd, journalctl |
 | [Kubectl <!-- omit in toc -->](cheatsheets/command/kubectl.md) | Kubectl is a tool for running commands against Kubernetes clusters. | kubectl, command, kubernetes, cli, container, orchestration |
 | [Rsync <!-- omit in toc -->](cheatsheets/command/rsync.md) | Rsync is a fast remote and local file-copying tool. | command |
