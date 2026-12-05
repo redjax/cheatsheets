@@ -1,6 +1,6 @@
 ---
 description: "Index of cheatsheets grouped by folders"
-last_updated: "2026-12-03"
+last_updated: "2026-12-05"
 ---
 
 # Cheatsheets Index
@@ -20,6 +20,7 @@ last_updated: "2026-12-03"
 | --- | --- | --- |
 | [Clamav <!-- omit in toc -->](cheatsheets/app/clamav.md) | [ClamAV](https://www.clamav.net) is an open-source antivirus engine. | app, antivirus, security |
 | [Gitu <!-- omit in toc -->](cheatsheets/app/gitu.md) | [Gitu](https://github.com/altsem/gitu) is a TUI for Git porcelain operations, inspired by Magit for Emacs. | app, git, tui |
+| [Gnu Pass](cheatsheets/app/gnu-pass.md) | Pass is the standard UNIX password manager. Each password lives inside of a GPG-encrypted file whose filename is the title of the website or resource that requires the password. It can be used as a local password manager/secrets vault, and integrates well with scripts and programs that need to load secrets. | app, security, secrets |
 | [Helix Editor <!-- omit in toc -->](cheatsheets/app/helix.md) | Terminal text editor like Neovim, but with a bunch of built-in functionality instead of relying on plugins. | helix, app, cli, tui |
 | [Homebrew <!-- omit in toc -->](cheatsheets/app/homebrew.md) | [Homebrew](https://brew.sh) is a cross-platform package and dependency manager. | app, homebrew, brew, linux, unix, macos, package-management |
 | [Lf <!-- omit in toc -->](cheatsheets/app/lf.md) | [`lf`](https://github.com/gokcehan/lf) is a TUI file manager heavily inspired by `ranger`. | app, cli, tui, file-management |
