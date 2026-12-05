@@ -19,11 +19,13 @@ tags: ["app", "security", "secrets"]
   - [Read fields and copy secrets](#read-fields-and-copy-secrets)
   - [Save and use TOTP codes](#save-and-use-totp-codes)
   - [Use secrets in scripts](#use-secrets-in-scripts)
-  - [Mount a shared store](#mount-a-shared-store)
-  - [Manage recipients](#manage-recipients)
-  - [Sync all stores](#sync-all-stores)
-  - [Audit and maintain a store](#audit-and-maintain-a-store)
-  - [Use git as a credential helper](#use-git-as-a-credential-helper)
+  - [Create a secret with a wizard](#create-a-secret-with-a-wizard)
+- [Create Wizard Templates](#create-wizard-templates)
+  - [Add a wizard template](#add-a-wizard-template)
+  - [Template structure](#template-structure)
+  - [Attribute fields](#attribute-fields)
+  - [Attribute types](#attribute-types)
+  - [File naming](#file-naming)
 - [Troubleshooting](#troubleshooting)
 - [Links](#links)
 
@@ -89,35 +91,41 @@ gopass [GLOBAL OPTIONS] [COMMAND] [OPTIONS] [ARGS]
 
 ### Writing and generating
 
-| Command                              | Description                                                 |
-| ------------------------------------ | ----------------------------------------------------------- |
-| `gopass insert [name]`               | Add a secret                                                |
-| `gopass insert [name] [key]`         | Add a single key to a secret, such as `totp`                |
-| `gopass insert -m [name]`            | Insert using `$EDITOR` (multiline)                          |
-| `gopass insert -a [name]`            | Append data from stdin to an existing secret                |
-| `gopass insert -f [name]`            | Overwrite without prompting (good for piped input)          |
-| `gopass edit [name]`                 | Edit a secret in `$EDITOR`                                  |
-| `gopass edit -c [name]`              | Edit, and create the secret if it doesn't exist             |
-| `gopass generate [name] [length]`    | Generate and store a random password                        |
-| `gopass generate -c [name] [length]` | Generate and copy to the clipboard                          |
-| `gopass generate -p [name] [length]` | Generate and print to the terminal                          |
-| `gopass generate -s [name] [length]` | Include symbols                                             |
-| `gopass generate -g xkcd [name]`     | Use a generator: `cryptic`, `memorable`, `xkcd`, `external` |
-| `gopass generate -e [name]`          | Open the secret for editing after generating                |
-| `gopass generate -f [name]`          | Force overwrite of an existing password                     |
-| `gopass pwgen [length]`              | Print random passwords without storing them                 |
-| `gopass create`                      | Guided wizard for a new secret (if configured)              |
-| `gopass mv [old] [new]`              | Move or rename an entry (the man page calls it `move`)      |
-| `gopass cp [old] [new]`              | Copy an entry (the man page calls it `copy`)                |
-| `gopass rm [name]`                   | Delete an entry (the man page calls it `delete`)            |
-| `gopass rm -r [folder]`              | Delete a folder recursively                                 |
-| `gopass merge [dest] [src...]`       | Merge several secrets into one (`-d` removes the sources)   |
-| `gopass link [from] [to]`            | Create a symlink to another entry (does not cross mounts)   |
-| `gopass reorg`                       | Reorganize the tree by editing a text file                  |
-| `gopass fscopy [src] [dest]`         | Copy a file into or out of the store                        |
-| `gopass fsmove [src] [dest]`         | Move a file into or out of the store (wipes the source)     |
-| `gopass templates`                   | List and edit templates                                     |
-| `gopass process [file]`              | Process a template file and fill in its variables           |
+| Command                              | Description                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| `gopass insert [name]`               | Add a secret                                                              |
+| `gopass insert [name] [key]`         | Add a single key to a secret, such as `totp`                              |
+| `gopass insert -m [name]`            | Insert using `$EDITOR` (multiline)                                        |
+| `gopass insert -a [name]`            | Append data from stdin to an existing secret                              |
+| `gopass insert -f [name]`            | Overwrite without prompting (good for piped input)                        |
+| `gopass edit [name]`                 | Edit a secret in `$EDITOR`                                                |
+| `gopass edit -c [name]`              | Edit, and create the secret if it doesn't exist                           |
+| `gopass generate [name] [length]`    | Generate and store a random password                                      |
+| `gopass generate -c [name] [length]` | Generate and copy to the clipboard                                        |
+| `gopass generate -p [name] [length]` | Generate and print to the terminal                                        |
+| `gopass generate -s [name] [length]` | Include symbols                                                           |
+| `gopass generate -g xkcd [name]`     | Use a generator: `cryptic`, `memorable`, `xkcd`, `external`               |
+| `gopass generate -e [name]`          | Open the secret for editing after generating                              |
+| `gopass generate -f [name]`          | Force overwrite of an existing password                                   |
+| `gopass pwgen [length]`              | Print random passwords without storing them                               |
+| `gopass create`                      | Prompting wizard for a new secret, driven by wizard templates             |
+| `gopass create -s [store]`           | Run the wizard against a specific store (`--store`)                       |
+| `gopass create -f`                   | Overwrite existing entries (`--force`)                                    |
+| `gopass create -p`                   | Print the password to STDOUT (`--print`)                                  |
+| `gopass mv [old] [new]`              | Move or rename an entry (the man page calls it `move`)                    |
+| `gopass cp [old] [new]`              | Copy an entry (the man page calls it `copy`)                              |
+| `gopass rm [name]`                   | Delete an entry (the man page calls it `delete`)                          |
+| `gopass rm -r [folder]`              | Delete a folder recursively                                               |
+| `gopass merge [dest] [src...]`       | Merge several secrets into one (`-d` removes the sources)                 |
+| `gopass link [from] [to]`            | Create a symlink to another entry (does not cross mounts)                 |
+| `gopass reorg`                       | Reorganize the tree by editing a text file                                |
+| `gopass fscopy [src] [dest]`         | Copy a file into or out of the store                                      |
+| `gopass fsmove [src] [dest]`         | Move a file into or out of the store (wipes the source)                   |
+| `gopass templates`                   | List secret templates (`.pass-template`, a different system from wizards) |
+| `gopass templates show [name]`       | Show a secret template                                                    |
+| `gopass templates edit [name]`       | Create or edit a secret template                                          |
+| `gopass templates remove [name]`     | Remove a secret template                                                  |
+| `gopass process [file]`              | Process a template file and fill in its variables                         |
 
 ### OTP, automation and git
 
@@ -225,47 +233,178 @@ gopass env --file ci/tls ./run.sh
 
 Environment variables are visible to other processes of the same user, so prefer `--stdin` or `--file` when that matters.
 
-### Mount a shared store
+### Create a secret with a wizard
+
+`gopass create` asks you for each field and saves the answers into one secret. The menu lists every wizard template in `.gopass/create/`. See [Create Wizard Templates](#create-wizard-templates) to write your own.
 
 ```shell
-gopass clone git@example.com:team/secrets.git team
-gopass mounts
-gopass ls team
+gopass create
 ```
 
-### Manage recipients
+## Create Wizard Templates
+
+`gopass` has two separate template systems:
+
+- **Wizard templates** are YAML files used by `gopass create`. They prompt you for each field.
+- **Secret templates** are `.pass-template` files managed with `gopass templates`. They pre-fill a new secret from variables such as `{{ .Content }}`, `{{ .Name }}`, and `{{ .Path }}`, and never prompt.
+
+`gopass create` reads files ending in `.yml` from `.gopass/create/` inside the selected store (the root store by default). On first run, gopass writes two built-in templates there (website login and PIN code). You can edit them or add your own alongside. See the [gopass create docs](https://github.com/gopasspw/gopass/blob/master/docs/commands/create.md#templates) for the full reference.
+
+### Add a wizard template
+
+Create a YAML file in `.gopass/create/` and commit it:
 
 ```shell
-gpg --import < teammate.pub.asc
-gopass recipients add teammate@example.com
-gopass recipients
+cd "$(gopass config mounts.path)"
+mkdir -p .gopass/create
+$EDITOR .gopass/create/s3-wasabi.yml
+gopass git add .gopass/create/s3-wasabi.yml
+gopass git commit -m "Add Wasabi S3 template"
+gopass git push
 ```
 
-Removing a recipient only protects future changes. Rotate any secrets they could already read.
+If `gopass config mounts.path` prints a path starting with `~`, replace it with your home directory. A quoted `~` is not expanded by the shell, so `cd` and `mkdir` would target the wrong place.
 
-### Sync all stores
+An example for an S3-compatible provider, with the secret key as the password and the other values as fields:
+
+```yaml
+priority: 5
+name: "S3 - Wasabi"
+prefix: "s3/wasabi"
+name_from:
+  - "name"
+welcome: "Creating a Wasabi S3 secret"
+attributes:
+  - name: "name"
+    type: "string"
+    prompt: "Entry name (e.g. backup-client)"
+    min: 1
+  - name: "password"
+    type: "password"
+    prompt: "Secret access key"
+    always_prompt: true
+  - name: "aws_access_key_id"
+    type: "string"
+    prompt: "Access key ID"
+    min: 1
+  - name: "aws_endpoint_url"
+    type: "string"
+    prompt: "Endpoint URL (e.g. [https://s3.us-east-1.wasabisys.com](https://s3.us-east-1.wasabisys.com))"
+    min: 1
+  - name: "aws_default_region"
+    type: "string"
+    prompt: "Region (e.g. us-east-1)"
+    min: 1
+  - name: "bucket"
+    type: "string"
+    prompt: "Bucket"
+```
+
+For another provider, copy the file and change `name`, `prefix`, `priority`, and the example values. For AWS, delete the `aws_endpoint_url` block so no empty endpoint variable is exported. Use the secret like this:
 
 ```shell
-gopass sync
-gopass sync --store team
+gopass show -o s3/wasabi/backup-client
+gopass show s3/wasabi/backup-client aws_access_key_id
+gopass env s3/wasabi/backup-client aws s3 ls s3://my-bucket
 ```
 
-### Audit and maintain a store
+Attribute names become the keys in the secret. `gopass env` capitalizes them when it exports them, so `aws_access_key_id` becomes `AWS_ACCESS_KEY_ID`.
 
-```shell
-gopass audit
-gopass audit --format html -o audit.html
-gopass doctor -v
-gopass fsck
-gopass history work/db/prod
+### Template structure
+
+Each template file is a YAML document with these top-level fields:
+
+| Field        | Type     | Required | Description                                                                                                                         |
+| ------------ | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `name`       | string   | yes      | Name shown in the wizard's selection menu, such as `"Website login"`                                                                |
+| `priority`   | int      | no       | Sort order in the menu. Lower numbers appear first. Default `0`. The built-in templates use `0` (website) and `1` (PIN)             |
+| `prefix`     | string   | yes      | Directory in the store where the new secret is saved, such as `"websites"` for `websites/<name>`                                    |
+| `name_from`  | []string | no       | Attribute names whose values are joined to form the secret's file name. If empty, you are prompted for a path. Values are sanitized |
+| `welcome`    | string   | no       | Message printed at the start of the wizard. Supports Unicode and emoji                                                              |
+| `attributes` | list     | yes      | Ordered list of attribute definitions                                                                                               |
+
+A skeleton with every common option:
+
+```yaml
+priority: 5
+name: "AWS"
+prefix: "aws"
+name_from:
+  - "org"
+  - "user"
+welcome: "🧪 Creating AWS credentials"
+attributes:
+  - name: "org"
+    type: "string"
+    prompt: "Organization"
+    min: 1
+  - name: "user"
+    type: "string"
+    prompt: "User"
+    min: 1
+  - name: "password"
+    type: "password"
+    prompt: "Password"
+    charset: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*"
+    min: 10
+    strict: true
+  - name: "comment"
+    type: "string"
+    prompt: "Comments"
 ```
 
-### Use git as a credential helper
+### Attribute fields
 
-```shell
-git-credential-gopass configure --global
-git-credential-gopass configure --local --store=ci-team
+| Field           | Type   | Applies to                 | Description                                                                                                                                               |
+| --------------- | ------ | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`          | string | all                        | Key under which the value is stored in the secret's YAML body. Also the label when `prompt` is omitted                                                    |
+| `type`          | string | all                        | Input behavior: `string`, `hostname`, `password`, or `multiline`                                                                                          |
+| `prompt`        | string | all                        | Text shown to the user. Defaults to `name` with the first letter upper-cased                                                                              |
+| `min`           | int    | string, hostname, password | Minimum length. Validation is skipped when `0` (the default), so omit it to make a field optional. For generated passwords, it is passed to the generator |
+| `max`           | int    | string, hostname, password | Maximum length. Validation is skipped when `0` (the default)                                                                                              |
+| `charset`       | string | password                   | Character set for generated passwords. When omitted, the standard mixed-class generator is used                                                           |
+| `always_prompt` | bool   | password                   | If `true`, skip the "Generate Password?" question and always ask you to type one. Default `false`                                                         |
+| `strict`        | bool   | password                   | If `true` (and `charset` is set), every character class in `charset` must appear at least once. Same as `gopass generate --strict`                        |
+
+### Attribute types
+
+| Type        | Behavior                                                                                                                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `string`    | Prompts for one line of text. Stored as-is under the attribute's `name`                                                                                                                                                        |
+| `hostname`  | Like `string`, but extracts the hostname from a URL (`https://example.com/login` becomes `example.com`), uses it in `name_from` if listed there, and stores a `password-change-url` if the built-in `pwrules` database has one |
+| `password`  | Asks "Generate Password?". If yes, generates one (using `charset` and `strict`). If no, asks you to type it twice and checks `min` and `max`. Stored as the first line of the secret, not as a YAML key                        |
+| `multiline` | Opens `$EDITOR` (or `core.editor` from `gopass config`) and writes the whole editor content to the secret body. Good for SSH keys, certificates, and notes                                                                     |
+
+Examples:
+
+```yaml
+- name: "username"
+  type: "string"
+  prompt: "Username"
+  min: 1
+  max: 64
+
+- name: "url"
+  type: "hostname"
+  prompt: "Website URL"
+  min: 1
+
+- name: "password"
+  type: "password"
+  prompt: "PIN"
+  charset: "0123456789"
+  min: 4
+  max: 8
+  always_prompt: true
+
+- name: "notes"
+  type: "multiline"
+  prompt: "Additional notes"
 ```
+
+### File naming
+
+Wizard files must end in `.yml` or `.yaml`, and gopass ignores other extensions. There is no enforced naming convention. The built-in templates use `<priority>-<prefix>.yml`, such as `0-websites.yml` and `1-pin.yml`, which keeps directory listings in menu order.
 
 ## Troubleshooting
 
@@ -275,6 +414,10 @@ git-credential-gopass configure --local --store=ci-team
 - **Clipboard copy fails:** Install a clipboard tool such as `xclip` or `wl-clipboard`.
 - **Clone defaults are confusing:** Pass the backends explicitly, for example `--crypto gpgcli` or `--storage gitfs`. The `clone` command accepts both options.
 - **OTP shows an error:** Check that the entry has a full `otpauth://` URL, on its own line or on a `totp:` line.
+- **`gopass create` doesn't list my wizard:** Check that the file is in `.gopass/create/` inside the selected store and ends in `.yml` or `.yaml`. Make sure the YAML is valid, and pass `--store` if the template lives in a non-root store.
+- **Wizard files ended up in a folder named `~`:** The path was quoted with a literal `~`, so the shell didn't expand it. Move the files into the real store and delete the stray folder.
+- **A template didn't prompt me:** `.pass-template` files and `gopass templates` only pre-fill values. Use a wizard template in `.gopass/create/` to be prompted.
+- **The wizard offers to generate my password:** Add `always_prompt: true` to the `password` attribute.
 - **Existing `pass` store:** `gopass` is compatible with `pass` and can use `~/.password-store`.
 - **Debian or Ubuntu install:** Don't install the `gopass` package from the official Debian or Ubuntu repositories, because it is an unrelated project. Use the gopass apt repository.
 - **Secret names are not encrypted:** Entry paths are plain text, so keep sensitive data out of names.
@@ -283,4 +426,5 @@ git-credential-gopass configure --local --store=ci-team
 
 - [gopass website](https://www.gopass.pw/)
 - [gopass man page](https://man.archlinux.org/man/extra/gopass/gopass.1.en)
+- [gopass create docs](https://github.com/gopasspw/gopass/blob/master/docs/commands/create.md#templates)
 - [gopass Github](https://github.com/gopasspw/gopass)
